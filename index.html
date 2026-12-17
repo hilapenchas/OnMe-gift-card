@@ -1,0 +1,726 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#1b1d18">
+  <title>Something is on its way</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=Montserrat:wght@400;500;600&family=Lexend:wght@300;400;500;600;700&family=Sacramento&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --green: #0b4a3b;
+      --cream: #ffffff;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; overscroll-behavior-y: none; background: #1b1d18; }
+
+    body {
+      background: #1b1d18;
+      font-family: "Helvetica Neue", Arial, sans-serif;
+      color: #fff;
+    }
+
+    /* ---------- Fixed background video ---------- */
+    .bg-video {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      width: 100%;
+      height: 100%;
+      height: 100lvh;                   /* the tallest the screen gets, so phone address/tool bars never uncover black */
+      min-height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    /* light neutral shade (no colour tint) so the cream text stays readable */
+    .shade {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 100%;
+      height: 100lvh;
+      min-height: 100%;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to bottom, rgba(0,0,0,.25), rgba(0,0,0,.35));
+    }
+
+    section {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    /* ---------- Hero ---------- */
+    #hero { --cream-text: #ffffff; color: var(--cream-text); }
+
+    /* No CSS scroll-snap: "proximity" snapped small scrolls straight back, which felt stuck.
+       When the card fits on screen there are just two scenes and the script moves between them with one
+       scroll / swipe / key press in either direction, so native scrolling is switched off there.
+       When the card is taller than the screen it scrolls freely. */
+    html.fit, html.fit body { overflow: hidden; }
+
+    /* the card scene starts partway up the opening screen, so it takes a much shorter scroll to reach it;
+       the empty part of the scene lets clicks through to what is underneath */
+    #gift { margin-top: -30vh; margin-top: -30svh; pointer-events: none; }
+    .card { pointer-events: auto; }
+
+    /* headline + SCROLL + arrows, centred on the screen both ways */
+    .hero-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+    h1, .headline {
+      margin: 0;
+      font-family: "Fraunces", Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 400;
+      /* scales with the screen's width and height, within sensible limits */
+      font-size: clamp(2rem, min(7vw, 11vh), 7rem);
+      line-height: 1.15;
+      letter-spacing: .02em;
+      text-shadow: none;
+      text-wrap: balance;               /* even line lengths, no lone last word */
+    }
+
+    /* the first scene uses the same geometric sans as the Viola Ventures logo */
+    /* a soft shadow keeps the white text readable now that the video is brighter */
+    #hero h1, .hero-by, .scroll-hint { text-shadow: 0 1px 14px rgba(0,0,0,.4), 0 0 3px rgba(0,0,0,.25); }
+    #hero h1 {
+      font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      font-style: normal;
+      font-weight: 500;
+      font-size: clamp(1.4rem, min(3.9vw, 6.2vh), 3.7rem);
+      line-height: 1.25;
+      letter-spacing: .01em;
+    }
+
+    /* "Given to you by" + the real Viola logo (coloured V, white lettering) side by side, under the headline */
+    .hero-byline {
+      margin-top: clamp(1rem, 3.2vh, 1.9rem);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: clamp(.7rem, 1.8vw, 1.2rem);
+    }
+    .hero-by {
+      font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      font-weight: 400;
+      font-size: clamp(.95rem, min(1.6vw, 2.7vh), 1.3rem);
+      letter-spacing: .06em;
+      line-height: 1;
+    }
+    /* on narrow screens the longer line would wrap beside the logo, so stack them: text, then logo */
+    @media (max-width: 560px) {
+      .hero-byline { flex-direction: column; gap: .7rem; }
+      .hero-by { white-space: nowrap; }
+    }
+    .hero-logo { display: block; line-height: 0; transition: opacity .2s; }
+    .hero-logo:hover { opacity: .8; }
+    .hero-logo img { height: clamp(2.2rem, min(5.8vw, 7.5vh), 3.9rem); width: auto; display: block; }
+
+    /* SCROLL + two chevrons, all one link down to the card */
+    .scroll-hint {
+      position: absolute;                 /* sits at the bottom of the first scene */
+      left: 50%;
+      transform: translateX(-50%);
+      bottom: max(1.2rem, calc(env(safe-area-inset-bottom) + .6rem));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-decoration: none;
+      color: var(--cream-text);
+    }
+    .scroll-hint .word {
+      font-family: "Montserrat", "Helvetica Neue", Arial, sans-serif;
+      font-size: clamp(.7rem, .6rem + .35vw, 1rem);
+      font-weight: 500;
+      letter-spacing: .42em;
+      padding-left: .42em;              /* balances trailing letter-spacing */
+      text-transform: uppercase;
+    }
+    .scroll-hint svg {
+      width: 22px;
+      height: 12px;
+      margin-top: -2px;
+      opacity: 0;
+      animation: arrow 1.9s ease-in-out infinite;
+    }
+    .scroll-hint .word + svg { margin-top: .9rem; }
+    .scroll-hint svg:last-child { animation-delay: .3s; }   /* second follows the first */
+    @keyframes arrow {
+      0%   { opacity: 0;  transform: translateY(-5px); }
+      45%  { opacity: 1; }
+      100% { opacity: 0;  transform: translateY(7px); }
+    }
+
+    /* ---------- Holiday gift card ---------- */
+    .card-stage { perspective: 1400px; }
+
+    /* when the card fits on screen it is pinned to the exact centre of the window (across and down),
+       and the scroll only brings it in; a card taller than the window simply scrolls instead */
+    .fit .card-stage {
+      position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+      display: grid; place-items: center;
+      z-index: 2; pointer-events: none;
+    }
+
+    .card {
+      /* everything inside is sized in cqw so it scales with the card */
+      container-type: inline-size;
+      /* sized to the window by width AND height (card is 1.41:1), with room around it */
+      width: min(86vw, calc((100vh - 6rem) * 1.41), 1400px);
+      width: min(86vw, calc((100svh - 6rem) * 1.41), 1400px);
+      aspect-ratio: 1.41;
+      position: relative;
+      overflow: hidden;
+      border-radius: 0;
+      /* paper, tree and divider are all baked into this image (1400x993) */
+      background: var(--cream) url("images/card-white.webp") center / 100% 100% no-repeat;
+      color: var(--green);
+      font-family: "Lexend", "Helvetica Neue", Arial, sans-serif;
+      box-shadow: 0 40px 90px rgba(0,0,0,.55), 0 10px 25px rgba(0,0,0,.35);
+
+      /* opacity and position are driven by the scroll position (see the script),
+         so the card glides in exactly as fast as you scroll to it */
+      will-change: transform, opacity;
+    }
+
+    /* right half: one centred text block */
+    .copy {
+      position: absolute;
+      left: 50%;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0 2.5cqw;
+    }
+    /* heading + subtitle: the block is centred; inside it the subtitle starts
+       right beside the bottom end of the "y" in "Merry" */
+    .title {
+      --h2: 6.3cqw;                     /* heading size; the offset below scales with it */
+      --y-end: 2.6;                     /* just right of the y's tail, in heading-sizes from the left */
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .copy h2 {
+      font-family: "Sacramento", "Snell Roundhand", cursive;
+      font-weight: 400;
+      font-size: var(--h2);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .copy .sub {
+      margin-left: calc(var(--h2) * var(--y-end));
+      margin-top: calc(var(--h2) * -.2);   /* level with the bottom of the y's tail */
+      font-size: 1.05cqw;
+      font-weight: 600;
+      letter-spacing: .36em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .copy .body {
+      margin-top: 2.6cqw;
+      max-width: 44cqw;                 /* wide, so the lines aren't squeezed */
+    }
+    .copy .body p {
+      font-size: 1.5cqw;
+      font-weight: 400;
+      line-height: 1.65;
+      margin-top: 1.25cqw;              /* gap between paragraphs */
+      text-wrap: balance;               /* avoids one-word last lines */
+    }
+    .copy .body p:first-child { margin-top: 0; }
+    .copy .body p.dear { font-weight: 500; }
+    /* the Bose logo sits inline in the sentence, sized to the text */
+    .bose-link { color: inherit; text-decoration: none; cursor: pointer; transition: opacity .2s; }
+    .bose-link:hover { opacity: .7; }
+    .bose-logo {
+      height: 2.4em;            /* the On Me file has generous empty margins, so it's drawn larger to read at text size */
+      width: auto;
+      vertical-align: -.46em;   /* the logo's letters sit on the text baseline; its margin hangs below */
+      display: inline-block;
+    }
+
+    .btn {
+      display: block;
+      width: 35cqw;
+      margin-top: 1.8cqw;
+      padding: 1.1cqw 0;
+      border-radius: .6cqw;
+      background: var(--green);
+      color: #fff;
+      text-decoration: none;
+      font-size: 1.05cqw;
+      font-weight: 500;
+      letter-spacing: .26em;
+      text-transform: uppercase;
+      padding-left: .26em;
+      transition: background .2s;
+    }
+    .btn:hover { background: #0e5d4a; }
+    .btn[hidden] { display: none; }
+    button.btn { border: 0; font-family: inherit; cursor: pointer; text-align: center; }
+
+    /* ---- Redeem: the button swaps, in place, for the code (and link) with copy buttons ---- */
+    .reveal[hidden], .reveal [hidden] { display: none !important; }
+    .reveal { width: 35cqw; margin-top: 1.8cqw; }
+    .reveal-row {
+      display: flex; align-items: stretch; overflow: hidden;
+      border: 1px solid var(--green); border-radius: .6cqw;
+    }
+    .reveal-row + .reveal-row { margin-top: .7cqw; }
+    .reveal-value {
+      flex: 1; min-width: 0; padding: 1cqw .8cqw; text-align: center;
+      font-size: 1.05cqw; font-weight: 500; letter-spacing: .14em; line-height: 1.4;
+      color: var(--green); text-decoration: none; overflow-wrap: anywhere; user-select: all;
+    }
+    a.reveal-value { text-decoration: underline; text-underline-offset: .25em; letter-spacing: .04em; }
+    .reveal-copy {
+      flex: none; min-width: 7.6cqw; padding: 0 1.2cqw; border: 0; cursor: pointer;
+      background: var(--green); color: #fff; font: 500 .85cqw "Lexend", sans-serif;
+      letter-spacing: .2em; text-transform: uppercase; transition: background .2s;
+    }
+    .reveal-copy:hover { background: #0e5d4a; }
+    .reveal-copy.done { background: #2d7a4f; }
+    /* ---- Link to the Bose website, under the Redeem button / code ---- */
+    .bose-visit {
+      display: block;
+      width: 35cqw;
+      margin-top: 1.1cqw;
+      text-align: center;
+      color: var(--green);
+      font-size: 1.25cqw;
+      font-weight: 500;
+      letter-spacing: .04em;
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: .32em;
+      transition: opacity .2s;
+    }
+    .bose-visit:hover { opacity: .7; }
+    .bose-visit:focus-visible { outline: 2px solid var(--green); outline-offset: .5cqw; border-radius: .3cqw; }
+
+    /* ---- In-page viewer for the Bose website (only used where the site allows being embedded) ---- */
+    .viewer {
+      position: fixed; inset: 0; z-index: 20;
+      display: flex; flex-direction: column;
+      background: rgba(10, 18, 14, .72);
+      padding: clamp(0rem, 3vw, 2rem);
+    }
+    .viewer[hidden] { display: none; }
+    .viewer-panel {
+      flex: 1; min-height: 0; display: flex; flex-direction: column;
+      width: min(1200px, 100%); margin: 0 auto;
+      background: #fff; border-radius: .8rem; overflow: hidden;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, .45);
+    }
+    .viewer-bar {
+      flex: none; display: flex; align-items: center; gap: .8rem;
+      padding: .55rem .8rem; background: #fff; border-bottom: 1px solid rgba(11, 74, 59, .18);
+      font-family: "Lexend", sans-serif; font-size: .8rem; color: var(--green);
+    }
+    .viewer-title { flex: 1; font-weight: 500; letter-spacing: .08em; }
+    .viewer-open { color: var(--green); text-underline-offset: .25em; white-space: nowrap; }
+    .viewer-close {
+      flex: none; width: 2.4rem; height: 2.4rem; border: 0; border-radius: .5rem; cursor: pointer;
+      background: var(--green); color: #fff; font-size: 1.1rem; line-height: 1;
+    }
+    .viewer-close:hover { background: #0e5d4a; }
+    .viewer iframe { flex: 1; min-height: 0; width: 100%; border: 0; background: #fff; }
+    html.viewer-open, html.viewer-open body { overflow: hidden; }
+    @media (max-width: 940px), (max-height: 640px) {
+      .viewer { padding: 0; }
+      .viewer-panel { border-radius: 0; width: 100%; }
+    }
+
+    .copy .closing {
+      margin-top: 1.4cqw;
+      font-size: 1.5cqw;
+      font-weight: 400;
+      line-height: 1.55;
+    }
+    .signoff {
+      margin-top: .6cqw;
+      display: flex;
+      align-items: center;
+      gap: 2cqw;
+    }
+    .signoff .yours {
+      font-family: "Sacramento", cursive;
+      font-size: 3.4cqw;
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .signoff img { height: 5.4cqw; width: auto; display: block; }
+    .logo-link { display: block; line-height: 0; cursor: pointer; transition: opacity .2s; }
+    .logo-link:hover { opacity: .75; }
+
+    .card-tree { display: none; }
+
+    /* ---------- Small / short screens: stack the card (tree on top, text below) ---------- */
+    @media (max-width: 940px), (max-height: 640px) {
+      .card {
+        width: min(90vw, 490px);
+        aspect-ratio: auto;
+        background: var(--cream) url("images/card-paper-white.webp") center / cover no-repeat;
+        padding: 6cqw 7cqw 7cqw;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+      }
+      .card-tree {
+        display: block;
+        width: 42cqw;
+        height: auto;
+        /* feather the edges so the image's own paper melts into the card's */
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+                            linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+        -webkit-mask-composite: source-in;
+        mask-image: linear-gradient(to right, transparent, #000 9%, #000 91%, transparent),
+                    linear-gradient(to bottom, transparent, #000 7%, #000 93%, transparent);
+        mask-composite: intersect;
+      }
+      .copy {
+        position: static;
+        width: 100%;
+        padding: 0;
+        margin-top: 1cqw;
+      }
+      .title { --h2: 11.5cqw; }
+      .copy .sub { font-size: 2.7cqw; letter-spacing: .2em; }
+      .copy .body { margin-top: 4cqw; max-width: none; }
+      .copy .body p { font-size: 4.6cqw; line-height: 1.5; margin-top: 3cqw; }
+      .btn {
+        width: 78cqw;
+        margin-top: 4.5cqw;
+        padding: 3.2cqw 0;
+        padding-left: .26em;
+        border-radius: 1.6cqw;
+        font-size: 3cqw;
+      }
+      .reveal { width: 78cqw; margin-top: 4.5cqw; }
+      .reveal-row { border-radius: 1.6cqw; }
+      .reveal-row + .reveal-row { margin-top: 2cqw; }
+      .reveal-value { padding: 3cqw 2cqw; font-size: 3.4cqw; }
+      .reveal-copy { min-width: 17cqw; padding: 0 3cqw; font-size: 2.6cqw; }
+      /* a full-size tap target (at least 44px tall) */
+      .bose-visit {
+        display: flex; align-items: center; justify-content: center;
+        width: 78cqw; min-height: 44px; margin-top: 1cqw; font-size: 4.1cqw;
+      }
+      .copy .closing { margin-top: 1cqw; font-size: 4.6cqw; line-height: 1.45; }
+      .signoff { margin-top: 1cqw; gap: 4cqw; }
+      .signoff .yours { font-size: 8.5cqw; }
+      .signoff img { height: 10.5cqw; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .scroll-hint svg { animation: none; opacity: .8; }
+    }
+  </style>
+</head>
+<body>
+  <video class="bg-video" id="bg" autoplay muted loop playsinline preload="auto">
+    <source src="Concert%20video.mp4" type="video/mp4">
+  </video>
+  <div class="shade"></div>
+
+
+
+  <!-- Section 1: headline + scroll arrows -->
+  <section id="hero">
+    <div class="hero-inner">
+      <h1>Turn down the alerts. Turn up the volume.</h1>
+
+      <div class="hero-byline">
+        <span class="hero-by">A little holiday surprise from</span>
+        <a class="hero-logo" href="https://www.viola-group.com/fund/violaventures/" target="_blank" rel="noopener" aria-label="Viola Ventures website">
+          <img src="images/logo-viola-ventures-color.png" alt="Viola Ventures" width="960" height="325">
+        </a>
+      </div>
+    </div>
+
+    <a class="scroll-hint" href="#gift" aria-label="Scroll down">
+      <span class="word">Scroll</span>
+      <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l9 8 9-8"/></svg>
+      <svg viewBox="0 0 22 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 2l9 8 9-8"/></svg>
+    </a>
+  </section>
+
+  <!-- Section 2: the card flows in -->
+  <section id="gift">
+    <div class="card-stage">
+      <div class="card" id="card">
+
+        <!-- Wide layout: tree + divider are part of the card background image.
+             Stacked layout (small screens): this tree image is shown instead. -->
+        <img class="card-tree" src="images/card-tree-white.webp" alt="" width="520" height="618">
+
+        <!-- RIGHT: message -->
+        <div class="copy">
+          <div class="title">
+            <h2>Merr<span id="ychar">y</span> Christmas</h2>
+            <div class="sub">And Happy New Year</div>
+          </div>
+
+          <div class="body">
+            <p class="dear">Dear [name],</p>
+            <p>You’ve spent the year separating signal from noise. Now it’s time to turn down the alerts and turn up the volume on what you love.</p>
+            <p>As a token of our appreciation, we’d love to treat you with a concert gift card from <a class="bose-link" href="https://onme.com/" target="_blank" rel="noopener" aria-label="On Me website"><img class="bose-logo" src="On%20me%20logo.png" alt="On Me" onerror="this.replaceWith(document.createTextNode('On Me'))"></a>.</p>
+          </div>
+
+          <button type="button" class="btn" id="redeem-btn">Redeem my gift card</button>
+          <div class="reveal" id="reveal" hidden>
+            <div class="reveal-row" id="row-code">
+              <div class="reveal-value" id="val-code"></div>
+              <button type="button" class="reveal-copy" data-copy="val-code">Copy</button>
+            </div>
+            <div class="reveal-row" id="row-link">
+              <a class="reveal-value" id="val-link" target="_blank" rel="noopener"></a>
+              <button type="button" class="reveal-copy" data-copy="val-link">Copy</button>
+            </div>
+          </div>
+
+          <a class="bose-visit" href="https://onme.com/help/claim-gift-card?srsltid=AY6E961anqZRsk_Ycfd175h8oGXHNaDoeEri67z4RxE1qNjPvBJBD7rK" target="_blank" rel="noopener">How to redeem my gift? <span aria-hidden="true">&#8599;</span></a>
+          <a class="bose-visit" id="bose-visit" href="https://onme.com/" target="_blank" rel="noopener">Visit the On Me website <span aria-hidden="true">&#8599;</span></a>
+
+          <p class="closing">Wishing you a great year ahead,</p>
+
+          <div class="signoff">
+            <span class="yours">Yours,</span>
+
+            <a class="logo-link" href="https://www.viola-group.com/fund/violaventures/" target="_blank" rel="noopener" aria-label="Viola Ventures website">
+              <img src="images/logo-viola-ventures.png" alt="Viola Ventures">
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- In-page viewer for the Bose website. Only opens when SITE.boseEmbed is true (see the script). -->
+  <div class="viewer" id="viewer" hidden role="dialog" aria-modal="true" aria-label="On Me website">
+    <div class="viewer-panel">
+      <div class="viewer-bar">
+        <span class="viewer-title">onme.com</span>
+        <a class="viewer-open" id="viewer-open" target="_blank" rel="noopener">Open in a new tab &#8599;</a>
+        <button type="button" class="viewer-close" id="viewer-close" aria-label="Close">&#10005;</button>
+      </div>
+      <iframe id="viewer-frame" title="On Me website" referrerpolicy="no-referrer"></iframe>
+    </div>
+  </div>
+
+  <script>
+    // ===== EDIT THESE: what Redeem shows. Leave one empty ("") to hide it. =====
+    const GIFT_CODE = 'XXXX-XXXX-XXXX';   // placeholder, replace with the real gift card code
+    const GIFT_LINK = '';                  // e.g. 'https://example.com/redeem?c=...'
+    // ======================================================================================
+
+    // ---- Redeem: swap the button for the code / link, in place ----
+    (function () {
+      const btn = document.getElementById('redeem-btn');
+      const box = document.getElementById('reveal');
+      const show = (id, val) => {
+        const el = document.getElementById('val-' + id);
+        el.textContent = val;
+        if (id === 'link' && val) el.href = val;
+        document.getElementById('row-' + id).hidden = !val;
+      };
+      show('code', GIFT_CODE);
+      show('link', GIFT_LINK);
+      btn.addEventListener('click', () => { btn.hidden = true; box.hidden = false; });
+
+      async function copyText(text) {
+        try { await navigator.clipboard.writeText(text); return true; } catch (_) {}
+        const ta = document.createElement('textarea');       // fallback for older browsers / non-secure pages
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select();
+        let ok = false; try { ok = document.execCommand('copy'); } catch (_) {}
+        ta.remove(); return ok;
+      }
+      box.querySelectorAll('.reveal-copy').forEach(b => b.addEventListener('click', async () => {
+        const ok = await copyText(document.getElementById(b.dataset.copy).textContent);
+        b.textContent = ok ? 'Copied \u2713' : 'Press Ctrl+C';
+        b.classList.toggle('done', ok);
+        setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1800);
+      }));
+    })();
+    // ---- Bose website link: open it inside the page when the site allows that, otherwise in a new tab ----
+    // bose.com sends "Content-Security-Policy: frame-ancestors 'self' …", which forbids showing it inside any
+    // other site, so embedding is switched off here and the link opens a new tab (the fallback). If Bose ever
+    // lifts that, set boseEmbed to true: the link then opens the in-page viewer, and falls back to a new tab if
+    // the page has not loaded after 8 seconds.
+    const SITE = { boseUrl: 'https://onme.com/', boseEmbed: false };
+    (function () {
+      const link = document.getElementById('bose-visit');
+      const viewer = document.getElementById('viewer');
+      const frame = document.getElementById('viewer-frame');
+      const openNew = document.getElementById('viewer-open');
+      const title = viewer.querySelector('.viewer-title');
+      const root = document.documentElement;
+      let timer = 0, opener = null;
+
+      function close() {
+        clearTimeout(timer);
+        viewer.hidden = true;
+        frame.removeAttribute('src');                       // stop whatever was loading
+        root.classList.remove('viewer-open');
+        if (opener) opener.focus();
+      }
+      function fallback() {
+        // try a new tab; browsers may block one that was not opened by a click, so keep the viewer and say so
+        const w = window.open(SITE.boseUrl, '_blank', 'noopener');
+        if (w) { close(); return; }
+        title.textContent = "This page can't be shown here. Please use “Open in a new tab”.";
+        openNew.style.fontWeight = '600';
+      }
+      function open() {
+        opener = link;
+        openNew.href = SITE.boseUrl;
+        title.textContent = 'onme.com';
+        openNew.style.fontWeight = '';
+        viewer.hidden = false;
+        root.classList.add('viewer-open');
+        frame.onload = () => clearTimeout(timer);
+        timer = setTimeout(fallback, 8000);
+        frame.src = SITE.boseUrl;
+        document.getElementById('viewer-close').focus();
+      }
+
+      link.addEventListener('click', e => {
+        if (!SITE.boseEmbed) return;                        // normal link: opens in a new tab
+        e.preventDefault();
+        open();
+      });
+      document.getElementById('viewer-close').addEventListener('click', close);
+      viewer.addEventListener('click', e => { if (e.target === viewer) close(); });
+      addEventListener('keydown', e => { if (e.key === 'Escape' && !viewer.hidden) close(); });
+    })();
+
+    // ---- Background video: make sure it starts even if autoplay is skipped ----
+    const v = document.getElementById('bg');
+    v.muted = true;
+    v.play().catch(() => document.addEventListener('click', () => v.play(), { once: true }));
+
+    // ---- The card flows in with the scroll: it rises and fades in as you scroll down to it,
+    //      and eases back out if you scroll up. A little smoothing keeps mouse-wheel jumps soft. ----
+    const card = document.getElementById('card');
+    const gift = document.getElementById('gift');
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const ease = t => t * t * (3 - 2 * t);              // gentle start, gentle landing
+    let cur = 0, target = 0, raf = 0;
+
+    const hero = document.getElementById('hero');
+    function apply() {
+      card.style.opacity = cur;
+      // the first scene fades out as the card fades in, so its words never show through the card
+      const ho = Math.max(0, 1 - cur * 1.8);
+      hero.style.opacity = ho;
+      hero.style.visibility = ho <= 0 ? 'hidden' : 'visible';
+      card.style.pointerEvents = (cur < 0.6 && document.documentElement.classList.contains('fit')) ? 'none' : 'auto';
+      card.style.transform = cur >= 1
+        ? 'none'                                          // settled: no leftover transform (keeps text crisp)
+        : `translate3d(0, ${(1 - cur) * 90}px, 0) scale(${0.97 + 0.03 * cur})`;
+    }
+    function tick() {
+      raf = 0;
+      cur += (target - cur) * 0.25;                       // glide toward where the scroll says it should be
+      if (Math.abs(target - cur) < 0.001) cur = target;
+      apply();
+      if (cur !== target) raf = requestAnimationFrame(tick);
+    }
+    function measure() {
+      const h = card.offsetHeight;
+      const fit = h <= innerHeight - 16;                  // does the whole card fit on screen?
+      document.documentElement.classList.toggle('fit', fit);
+      let t;
+      if (fit) {
+        // pinned to the centre: progress comes from how far down the page you are
+        const max = Math.max(1, document.documentElement.scrollHeight - innerHeight);
+        t = Math.min(1, Math.max(0, (scrollY - max * 0.08) / (max * 0.5)));
+      } else {
+        // taller than the screen: it scrolls normally, so use where it sits on screen.
+        // 0 until the card's top edge reaches 70% of the way down the screen,
+        // 1 once it has risen about halfway up (a short scroll = a quick entrance)
+        const cardTop = gift.getBoundingClientRect().top + (gift.offsetHeight - h) / 2;
+        t = Math.min(1, Math.max(0, (innerHeight * 0.7 - cardTop) / ((innerHeight / 2 + h / 2) * 0.55)));
+      }
+      target = reduce ? 1 : ease(t);
+      if (!raf) raf = requestAnimationFrame(tick);
+    }    apply();
+    addEventListener('scroll', measure, { passive: true });
+    addEventListener('resize', measure);
+    measure();
+
+    // ---- Two scenes, one move each: while the card fits on screen, any scroll / swipe / key press
+    //      goes straight to the other scene (down = card, up = first scene). ----
+    const root = document.documentElement;
+    const maxY = () => Math.max(0, root.scrollHeight - innerHeight);
+    let locked = false, lastFit = root.classList.contains('fit');
+    function go(top) {
+      if (locked) return;
+      locked = true;
+      scrollTo({ top, behavior: reduce ? 'auto' : 'smooth' });
+      setTimeout(() => { locked = false; }, reduce ? 50 : 900);
+    }
+    const goDown = () => { if (scrollY < maxY() - 1) go(maxY()); };
+    const goUp = () => { if (scrollY > 1) go(0); };
+    const isFit = () => root.classList.contains('fit');
+    const paged = () => isFit() && !root.classList.contains('viewer-open');   // not while the Bose viewer is open
+
+    addEventListener('wheel', e => {
+      if (!paged() || e.ctrlKey) return;
+      e.preventDefault();                                  // no half-way scrolling, no snap-back
+      if (Math.abs(e.deltaY) < 4) return;
+      e.deltaY > 0 ? goDown() : goUp();
+    }, { passive: false });
+
+    let touchY = null;
+    addEventListener('touchstart', e => { touchY = e.touches[0].clientY; }, { passive: true });
+    addEventListener('touchend', e => {
+      if (touchY === null || !paged()) { touchY = null; return; }
+      const dy = touchY - e.changedTouches[0].clientY;
+      touchY = null;
+      if (Math.abs(dy) < 30) return;
+      dy > 0 ? goDown() : goUp();
+    }, { passive: true });
+
+    addEventListener('keydown', e => {
+      if (!paged() || e.altKey || e.ctrlKey || e.metaKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName)) return;
+      if (['ArrowDown', 'PageDown', 'End'].includes(e.key) || (e.key === ' ' && !e.shiftKey)) { e.preventDefault(); goDown(); }
+      else if (['ArrowUp', 'PageUp', 'Home'].includes(e.key) || (e.key === ' ' && e.shiftKey)) { e.preventDefault(); goUp(); }
+    });
+
+    document.querySelector('.scroll-hint').addEventListener('click', e => {
+      if (!paged()) return;
+      e.preventDefault(); goDown();
+    });
+
+    // if the layout switches into "two scenes" mode while parked half-way (e.g. after a rotate), settle on the nearer scene
+    addEventListener('resize', () => {
+      const f = isFit();
+      if (f && !lastFit) scrollTo({ top: scrollY > maxY() / 2 ? maxY() : 0, behavior: 'auto' });
+      lastFit = f;
+    });
+  </script>
+</body>
+</html>
