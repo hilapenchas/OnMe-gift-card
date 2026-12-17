@@ -499,9 +499,7 @@
             </div>
           </div>
 
-          <a class="bose-visit" href="https://onme.com/help/claim-gift-card?srsltid=AY6E961anqZRsk_Ycfd175h8oGXHNaDoeEri67z4RxE1qNjPvBJBD7rK" target="_blank" rel="noopener">How to redeem my gift? <span aria-hidden="true">&#8599;</span></a>
-          <a class="bose-visit" id="bose-visit" href="https://onme.com/" target="_blank" rel="noopener">Visit the On Me website <span aria-hidden="true">&#8599;</span></a>
-          <a class="bose-visit" href="https://onme.com/concerts-gift-cards" target="_blank" rel="noopener">Explore concert gift cards <span aria-hidden="true">&#8599;</span></a>
+          <a class="bose-visit" href="https://onme.com/help/claim-gift-card?srsltid=AY6E961anqZRsk_Ycfd175h8oGXHNaDoeEri67z4RxE1qNjPvBJBD7rK" target="_blank" rel="noopener">How to redeem my gift? <span aria-hidden="true">&#8599;</span></a>          <a class="bose-visit" href="https://onme.com/concerts-gift-cards" target="_blank" rel="noopener">Explore the On Me concert gift card <span aria-hidden="true">&#8599;</span></a>
 
           <p class="closing">Wishing you a great year ahead,</p>
 
@@ -572,6 +570,7 @@
     const SITE = { boseUrl: 'https://onme.com/', boseEmbed: false };
     (function () {
       const link = document.getElementById('bose-visit');
+      if (!link) return;                                    // the "Visit the website" link was removed, so no viewer is needed
       const viewer = document.getElementById('viewer');
       const frame = document.getElementById('viewer-frame');
       const openNew = document.getElementById('viewer-open');
